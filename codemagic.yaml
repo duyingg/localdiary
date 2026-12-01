@@ -1,0 +1,27 @@
+workflows:
+  ios-adhoc:
+    name: iOS Ad Hoc
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    working_directory: app
+    environment:
+      flutter: 3.47.0
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        provisioning_profiles:
+          - iOSID
+        certificates:
+          - com.localdiary.app
+    scripts:
+      - name: Resolve locked Flutter dependencies
+        script: flutter pub get --enforce-lockfile
+      - name: Configure Runner signing
+        script: xcode-project use-profiles --project ios/Runner.xcodeproj --archive-method ad-hoc
+      - name: Build signed IPA
+        script: |
+          set -e
+          flutter build ipa --release --no-pub --export-options-plist="$HOME/export_options.plist"
+          find build/ios/ipa -maxdepth 1 -name '*.ipa' -type f | grep -q .
+    artifacts:
+      - app/build/ios/ipa/*.ipa
