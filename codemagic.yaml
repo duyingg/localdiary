@@ -24,4 +24,4 @@ workflows:
           flutter build ipa --release --no-pub --export-options-plist="$HOME/export_options.plist"
           find build/ios/ipa -maxdepth 1 -name '*.ipa' -type f | grep -q .
     artifacts:
-      - app/build/ios/ipa/*.ipa
+      - $CM_BUILD_DIR/app/build/ios/ipa/*.ipa
